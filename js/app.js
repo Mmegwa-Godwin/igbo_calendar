@@ -67,6 +67,11 @@ function convertDate() {
     const onwaLine = document.createElement('p');
     onwaLine.textContent = igbo.isNewYear ? 'Igbo date: New Year Day' : 'Igbo date: ' + igbo.onwa + ', Day ' + igbo.dayInOnwa;
     result.appendChild(onwaLine);
+    const shareBtn = document.createElement('button');
+    shareBtn.textContent = '📤 Share This Date';
+    shareBtn.style.cssText = 'width:100%;margin-top:10px;padding:10px;border-radius:10px;background:#25D366;color:white;font-weight:800;font-size:15px;border:none;cursor:pointer;';
+    shareBtn.onclick = () => shareConvertedDate(input);
+    result.appendChild(shareBtn);
   }
   result.appendChild(market);
 
@@ -636,3 +641,15 @@ function enhanceFestivalsWithOnwa() {
   });
 }
 // enhance via renderFestivals directly
+
+async function shareConvertedDate(dateString) {
+  const g = getIgboDate(dateString);
+  if (!g) return;
+  const modeLabel = g.mode === 'modern' ? 'Modern (Jan)' : 'Traditional (Feb)';
+  const text = `Ụbọchị - My Igbo Date\n\n📅 Gregorian: ${dateString}\n🌙 Ọnwa: ${g.onwa}, Day ${g.dayInOnwa} (${modeLabel})\n🛖 Market Day: ${g.marketDay}\n\nCheck yours: https://mmegwa-godwin.github.io/igbo_calendar/`;
+  if (navigator.share) {
+    try { await navigator.share({ title: 'My Igbo Date', text }); return; } catch(e) {}
+  }
+  try { await navigator.clipboard.writeText(text); alert('Copied! Paste am for WhatsApp / Status.'); }
+  catch(e){ prompt('Copy am:', text); }
+}
