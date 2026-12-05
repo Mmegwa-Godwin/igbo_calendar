@@ -18,6 +18,9 @@ function showPage(page) {
   }
 
   if (page === 'converter') renderCalendarGrid();
+  if (page === 'names') renderNames(document.getElementById('name-search')?.value || '');
+  if (page === 'proverbs') renderProverbs();
+  if (page === 'history') renderHistory();
   if (page === 'festivals') renderFestivals(festivalSearch ? festivalSearch.value : '');
   if (page === 'communities') {
     renderCommunities(communitySearch ? communitySearch.value : '');
@@ -59,6 +62,12 @@ function convertDate() {
 
   const market = document.createElement('p');
   market.textContent = 'Igbo market day: ' + getMarketDay(input);
+  const igbo = getIgboDate(input);
+  if (igbo) {
+    const onwaLine = document.createElement('p');
+    onwaLine.textContent = igbo.isNewYear ? 'Igbo date: New Year Day' : 'Igbo date: ' + igbo.onwa + ', Day ' + igbo.dayInOnwa;
+    result.appendChild(onwaLine);
+  }
   result.appendChild(market);
 
   appendFestivalDetails(result, getFestivalsForDate(input));
@@ -312,8 +321,13 @@ document.getElementById('today').textContent =
   });
 
 document.getElementById('market').textContent = getMarketDay(todayString);
+const todayIgbo = getIgboDate(todayString);
+const onwaEl = document.getElementById('onwa');
+if (onwaEl && todayIgbo) {
+  onwaEl.textContent = todayIgbo.isNewYear ? 'Igbo New Year Day' : todayIgbo.onwa + ', Day ' + todayIgbo.dayInOnwa;
+}
 
-if ('serviceWorker' in navigator) {
+if (false && 'serviceWorker' in navigator) { // DISABLED FOR DEV
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js')
       .catch(error => console.error('Offline setup failed:', error));
@@ -504,3 +518,59 @@ document.addEventListener('DOMContentLoaded', () => {
   const s = document.getElementById('name-search');
   if(s) s.addEventListener('input', e => renderNames(e.target.value));
 });
+
+function updateModeButtons() {
+  const t = document.getElementById('btn-traditional');
+  const m = document.getElementById('btn-modern');
+  if (!t || !m) return;
+  const isModern = (typeof igboMode !== 'undefined' && igboMode === 'modern');
+  t.style.background = isModern ? '#f6eedc' : '#241610';
+  t.style.color = isModern ? '#241610' : 'white';
+  m.style.background = isModern ? '#241610' : '#f6eedc';
+  m.style.color = isModern ? 'white' : '#241610';
+}
+function refreshOnwaDisplay() {
+  const todayString = localDateString(new Date());
+  const todayIgbo = getIgboDate(todayString);
+  const onwaEl = document.getElementById('onwa');
+  if (onwaEl && todayIgbo) {
+    onwaEl.textContent = todayIgbo.isNewYear ? 'Igbo New Year Day' : todayIgbo.onwa + ', Day ' + todayIgbo.dayInOnwa + ' (' + (todayIgbo.mode === 'modern' ? 'Modern' : 'Traditional') + ')';
+  }
+  updateModeButtons();
+}
+function switchIgboMode(mode) {
+  setIgboMode(mode);
+  refreshOnwaDisplay();
+  // If converter is open, refresh it too
+  const chosen = document.getElementById('chosenDate')?.value;
+  if (chosen) convertDate();
+  if (document.getElementById('converter') && !document.getElementById('converter').classList.contains('hidden')) renderCalendarGrid();
+}
+// Call refresh after initial load
+setTimeout(refreshOnwaDisplay, 100);
+
+function renderOnwaExplain(dateString) {
+  const el = document.getElementById('onwa-steps');
+  if (!el) return;
+  const b = getIgboBreakdown(dateString);
+  if (!b) { el.innerHTML = 'Pick a date to see calculation.'; return; }
+  el.innerHTML = b.steps.map(s => '<div style="color:#1a120b;">• ' + s + '</div>').join('')
+    + '<div style="margin-top:8px;font-weight:bold;">Result: ' + b.igbo.onwa + ', Day ' + b.igbo.dayInOnwa + ' • ' + b.igbo.marketDay + '</div>';
+}
+function refreshOnwaDisplayWithExplain() {
+  refreshOnwaDisplay();
+  renderOnwaExplain(localDateString(new Date()));
+}
+// Patch switch to also refresh explain
+const _origSwitch = switchIgboMode;
+switchIgboMode = function(mode) {
+  _origSwitch(mode);
+  renderOnwaExplain(localDateString(new Date()));
+  const chosen = document.getElementById('chosenDate')?.value;
+  if (chosen) {
+    const b = getIgboBreakdown(chosen);
+    const convSteps = document.getElementById('converter-steps');
+    if (convSteps && b) convSteps.innerHTML = b.steps.map(s => '<div>• ' + s + '</div>').join('');
+  }
+};
+setTimeout(() => renderOnwaExplain(localDateString(new Date())), 200);
