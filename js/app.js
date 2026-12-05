@@ -248,6 +248,35 @@ function renderFestivals(searchTerm = '') {
 
     const date = document.createElement('p');
     date.textContent = 'Usual date: ' + festival.usualDate;
+    // --- Festival Onwa ---
+    const onwaLine = document.createElement('div');
+    onwaLine.style.cssText = 'font-size:14px;font-weight:700;color:#241610;background:#fff8e7;border:1px solid #e8dcc3;border-radius:8px;padding:6px 8px;margin-top:6px;';
+    let festivalDateStr = festival.date || festival.gregorianDate || '';
+    if (!festivalDateStr && festival.usualDate) {
+      // 1) 2026-08-15
+      let m = festival.usualDate.match(/(\d{4})-(\d{2})-(\d{2})/);
+      if (m) festivalDateStr = m[0];
+      // 2) "15 August" or "Reported as 1 January"
+      if (!festivalDateStr) {
+        const months = { january: '01', february: '02', march: '03', april: '04', may: '05', june: '06', july: '07', august: '08', september: '09', october: '10', november: '11', december: '12', jan: '01', feb: '02', mar: '03', apr: '04', jun: '06', jul: '07', aug: '08', sep: '09', sept: '09', oct: '10', nov: '11', dec: '12' };
+        const m2 = festival.usualDate.toLowerCase().match(/(\d{1,2})\s+([a-z]+)/);
+        if (m2 && months[m2[2]]) {
+          const day = m2[1].padStart(2, '0');
+          const year = new Date().getFullYear(); // 2026
+          festivalDateStr = `${year}-${months[m2[2]]}-${day}`;
+        }
+      }
+    }
+    if (festivalDateStr) {
+      const g = getIgboDate(festivalDateStr);
+      onwaLine.textContent = g ? `Ọnwa: ${g.onwa}, Day ${g.dayInOnwa} • ${g.marketDay} (${g.mode})` : 'Ọnwa: -';
+      card.setAttribute('data-festival-date', festivalDateStr);
+    } else {
+      onwaLine.textContent = 'Ọnwa: Date dey vary by community / moon — check with elders';
+      onwaLine.style.fontWeight = '600';
+      onwaLine.style.color = '#6b5a4a';
+    }
+    card.appendChild(onwaLine);
     card.appendChild(date);
 
     const status = document.createElement('p');
@@ -574,3 +603,36 @@ switchIgboMode = function(mode) {
   }
 };
 setTimeout(() => renderOnwaExplain(localDateString(new Date())), 200);
+
+async function shareIgboDate() {
+  const todayString = localDateString(new Date());
+  const igbo = getIgboDate(todayString);
+  const modeLabel = igbo.mode === 'modern' ? 'Modern (Jan)' : 'Traditional (Feb)';
+  const text = `Ụbọchị - My Igbo Date\n\n📅 Gregorian: ${todayString}\n🌙 Ọnwa: ${igbo.onwa}, Day ${igbo.dayInOnwa} (${modeLabel})\n🛖 Market Day: ${igbo.marketDay}\n\nCheck yours: https://mmegwa-godwin.github.io/igbo_calendar/`;
+  if (navigator.share) {
+    try { await navigator.share({ title: 'My Igbo Date', text }); return; } catch(e) {}
+  }
+  try { await navigator.clipboard.writeText(text); alert('Copied! Paste am for WhatsApp / Status.'); }
+  catch(e){ prompt('Copy am:', text); }
+}
+
+function getFestivalOnwaText(dateString) {
+  try {
+    const g = getIgboDate(dateString);
+    if (!g) return '';
+    return ` • ${g.onwa}, Day ${g.dayInOnwa} • ${g.marketDay}`;
+  } catch(e){ return ''; }
+}
+// Patch festival cards after they render
+function enhanceFestivalsWithOnwa() {
+  document.querySelectorAll('[data-festival-date]').forEach(el => {
+    const d = el.getAttribute('data-festival-date');
+    if (!d || el.getAttribute('data-onwa-done')) return;
+    el.setAttribute('data-onwa-done','1');
+    const span = document.createElement('div');
+    span.style.cssText = 'font-size:14px;font-weight:600;color:#241610;margin-top:4px;';
+    span.textContent = 'Ọnwa:' + getFestivalOnwaText(d);
+    el.appendChild(span);
+  });
+}
+// enhance via renderFestivals directly
