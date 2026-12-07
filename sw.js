@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ubochi-v10';
+const CACHE_NAME = 'ubochi-v19';
 const FILES = [
   './',
   './index.html',
