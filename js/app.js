@@ -354,7 +354,7 @@ document.getElementById('today').textContent =
     day: 'numeric'
   });
 
-document.getElementById('market').textContent = getMarketDay(todayString);
+initializeCommunitySelector();
 const todayIgbo = getIgboDate(todayString);
 const onwaEl = document.getElementById('onwa');
 if (onwaEl && todayIgbo) {
@@ -368,6 +368,82 @@ if (false && 'serviceWorker' in navigator) { // DISABLED FOR DEV
   });
 }
 
+
+function updateMarketReferenceStatus() {
+  const status = document.getElementById('market-reference-status');
+  if (!status) return;
+
+  const community = getSelectedCommunity();
+
+  if (!community) {
+    status.textContent = 'Community reference unavailable.';
+    return;
+  }
+
+  if (community.referenceDate && community.referenceMarketDay) {
+    status.textContent =
+      `Reference: ${community.referenceDate} = ${community.referenceMarketDay}. ` +
+      (community.referenceSource || 'Local reference; verification status not recorded.');
+  } else {
+    status.textContent =
+      'Market-day reference not yet recorded for this community.';
+  }
+}
+
+function refreshMarketDayDisplays() {
+  const todayString = localDateString(new Date());
+  const market = document.getElementById('market');
+
+  if (market) market.textContent = getMarketDay(todayString);
+
+  updateMarketReferenceStatus();
+
+  const converter = document.getElementById('converter');
+  if (converter && !converter.classList.contains('hidden')) {
+    renderCalendarGrid();
+
+    const chosen = document.getElementById('chosenDate')?.value;
+    if (chosen) convertDate();
+  }
+}
+
+function initializeCommunitySelector() {
+  const selector = document.getElementById('selected-community');
+  if (!selector || typeof UbochiCommunities === 'undefined') return;
+
+  selector.replaceChildren();
+
+  UbochiCommunities.forEach(community => {
+    const option = document.createElement('option');
+    option.value = community.id;
+    option.textContent = community.name;
+    selector.appendChild(option);
+  });
+
+  const selectedId = getSelectedCommunityId();
+  const validSelection = UbochiCommunities.some(item => item.id === selectedId);
+
+  if (!validSelection) setSelectedCommunityId('owerri');
+
+  selector.value = validSelection ? selectedId : 'owerri';
+
+  selector.addEventListener('change', () => {
+    if (!setSelectedCommunityId(selector.value)) return;
+    refreshMarketDayDisplays();
+  });
+
+  refreshMarketDayDisplays();
+}
+
+function selectCommunity(communityId) {
+  if (!setSelectedCommunityId(communityId)) return;
+
+  const selector = document.getElementById('selected-community');
+  if (selector) selector.value = communityId;
+
+  refreshMarketDayDisplays();
+  showHome();
+}
 
 function renderCommunities(searchTerm = "") {
   const list = document.getElementById("community-list");
@@ -456,6 +532,12 @@ function showCommunityProfile(communityId) {
   const description = document.createElement("p");
   description.textContent = community.description;
 
+  const useCommunity = document.createElement("button");
+  useCommunity.type = "button";
+  useCommunity.className = "community-open-button";
+  useCommunity.textContent = "Use this community for my calendar";
+  useCommunity.addEventListener("click", () => selectCommunity(community.id));
+
   const heading2 = document.createElement("h3");
   heading2.textContent = "Cultural record";
 
@@ -474,8 +556,8 @@ function showCommunityProfile(communityId) {
   marketNote.textContent =
     "Market-day cycles can differ by community. This profile does not assume a universal cycle; a local reference date is needed before calculating dates.";
 
-  panel.append(back, heading, location, description, heading2, note,
-               marketHeading, marketNote, status);
+  panel.append(back, heading, location, description, useCommunity,
+               heading2, note, marketHeading, marketNote, status);
   panel.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 function getFestivalsForDate(dateString) {

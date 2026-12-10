@@ -5,7 +5,10 @@ const UbochiCommunities = [
     "state": "Imo State",
     "zone": "Southeastern Nigeria",
     "description": "A major Igbo cultural and administrative centre. Document local market-day traditions, festivals, language, and community history.",
-    "status": "Starter record — local verification needed"
+    "status": "Reference supplied by a local community member",
+    "referenceDate": "2026-10-25",
+    "referenceMarketDay": "Afọ",
+    "referenceSource": "User-provided Owerri community reference; independent verification pending"
   },
   {
     "id": "mbaise",

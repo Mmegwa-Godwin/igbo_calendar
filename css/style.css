@@ -532,3 +532,30 @@ button.month-arrow {
   font-weight: 700;
   color: var(--red);
 }
+
+/* Community-specific market-day selector */
+.community-market-selector {
+  display: grid;
+  gap: 7px;
+  margin-top: 14px;
+  text-align: left;
+}
+
+.community-market-selector label {
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.community-market-selector select {
+  width: 100%;
+  padding: 11px;
+  border: 1px solid rgba(255,255,255,0.25);
+  border-radius: 10px;
+  font: inherit;
+}
+
+#market-reference-status {
+  display: block;
+  line-height: 1.5;
+  opacity: 0.85;
+}

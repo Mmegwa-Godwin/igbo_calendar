@@ -22,12 +22,91 @@ const IGBO_MONTHS = [
   'Ọnwa Iri na Abụọ', 'Ọnwa Iri na Atọ'
 ];
 
-function getMarketDay(dateString) {
-  const reference = new Date(REFERENCE_DATE + 'T12:00:00');
-  const chosen = new Date(dateString + 'T12:00:00');
-  if (isNaN(chosen.getTime())) return 'Invalid date';
+const DEFAULT_COMMUNITY_ID = 'owerri';
+const COMMUNITY_STORAGE_KEY = 'ubochiCommunity';
+
+function getSelectedCommunityId() {
+  try {
+    return localStorage.getItem(COMMUNITY_STORAGE_KEY) || DEFAULT_COMMUNITY_ID;
+  } catch (error) {
+    return DEFAULT_COMMUNITY_ID;
+  }
+}
+
+function setSelectedCommunityId(communityId) {
+  const exists = typeof UbochiCommunities !== 'undefined' &&
+    UbochiCommunities.some(item => item.id === communityId);
+
+  if (!exists) return false;
+
+  try {
+    localStorage.setItem(COMMUNITY_STORAGE_KEY, communityId);
+  } catch (error) {
+    console.warn('Could not save community selection:', error);
+  }
+
+  return true;
+}
+
+function getSelectedCommunity() {
+  if (typeof UbochiCommunities === 'undefined') return null;
+
+  const selectedId = getSelectedCommunityId();
+  return UbochiCommunities.find(item => item.id === selectedId) ||
+    UbochiCommunities.find(item => item.id === DEFAULT_COMMUNITY_ID) ||
+    null;
+}
+
+function getMarketDay(dateString, communityId = getSelectedCommunityId()) {
+  if (typeof dateString !== 'string' ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(dateString)) {
+    return 'Invalid date';
+  }
+
+  const parts = dateString.split('-').map(Number);
+  const chosen = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+
+  if (
+    chosen.getUTCFullYear() !== parts[0] ||
+    chosen.getUTCMonth() !== parts[1] - 1 ||
+    chosen.getUTCDate() !== parts[2]
+  ) {
+    return 'Invalid date';
+  }
+
+  if (typeof UbochiCommunities === 'undefined') {
+    return 'Not yet verified';
+  }
+
+  const community = UbochiCommunities.find(item => item.id === communityId);
+
+  if (!community || !community.referenceDate || !community.referenceMarketDay) {
+    return 'Not yet verified';
+  }
+
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(community.referenceDate)) {
+    return 'Not yet verified';
+  }
+
+  const referenceParts = community.referenceDate.split('-').map(Number);
+  const reference = new Date(Date.UTC(
+    referenceParts[0], referenceParts[1] - 1, referenceParts[2]
+  ));
+
+  if (
+    reference.getUTCFullYear() !== referenceParts[0] ||
+    reference.getUTCMonth() !== referenceParts[1] - 1 ||
+    reference.getUTCDate() !== referenceParts[2]
+  ) {
+    return 'Not yet verified';
+  }
+
+  const referenceIndex = IGBO_MARKET_DAYS.indexOf(community.referenceMarketDay);
+  if (referenceIndex === -1) return 'Not yet verified';
+
   const difference = Math.round((chosen - reference) / 86400000);
-  const index = ((REFERENCE_MARKET_INDEX + difference) % 4 + 4) % 4;
+  const index = ((referenceIndex + difference) % 4 + 4) % 4;
+
   return IGBO_MARKET_DAYS[index];
 }
 
@@ -78,7 +157,7 @@ function getIgboBreakdown(dateString) {
       `4. Full Ọnwa done: ${daysInsideMonths} ÷ 28 = ${fullMonths} full Ọnwa (${fullMonths * 28} days)`,
       `5. You are in Ọnwa #${fullMonths + 1} = ${igbo.onwa}`,
       `6. Day inside that Ọnwa: ${remainder} + 1 = ${igbo.dayInOnwa}`,
-      `7. Market day still from Owerri anchor: 2026-10-25 = Afọ, count 4-day cycle to get ${igbo.marketDay}`
+      `7. Market day for ${getSelectedCommunity()?.name || 'selected community'}: ${igbo.marketDay}`
     ]
   };
 }

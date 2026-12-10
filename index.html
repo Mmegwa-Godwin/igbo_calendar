@@ -36,6 +36,13 @@
     </div>
     <p>Four days. One enduring tradition.</p>
     <h3>Today's market day: <span id="market">Loading...</span></h3>
+    <div class="community-market-selector">
+      <label for="selected-community">Choose your community</label>
+      <select id="selected-community">
+        <option value="owerri">Owerri</option>
+      </select>
+      <small id="market-reference-status" aria-live="polite"></small>
+    </div>
       <div id="igbo-mode-switch" style="display:flex;gap:8px;margin-top:10px;">
         <button id="btn-traditional" type="button" onclick="switchIgboMode('traditional')" style="flex:1;padding:8px;border-radius:20px;border:1px solid #241610;cursor:pointer;">A • Traditional (Feb)</button>
         <button id="btn-modern" type="button" onclick="switchIgboMode('modern')" style="flex:1;padding:8px;border-radius:20px;border:1px solid #241610;cursor:pointer;">B • Modern (Jan)</button>
@@ -88,7 +95,25 @@
     <h2>Our Living Heritage</h2>
     <p>Eke, Orie, Afọ and Nkwọ form the familiar four-day market cycle in many Igbo communities.</p>
     <p>Traditions can vary between communities. We will document Owerri's customs carefully as the app grows.</p>
-  </section>
+
+  <h3 style="margin-top:20px;">🌿 Traditions & Culture</h3>
+  <div style="display:grid;gap:12px;margin-top:10px;">
+
+    <div class="card"><h4>Omugwo</h4><p><b>Family</b> — After woman born pikin, her mother come stay 1-3 months to cook, bathe baby, teach new mother. Na love and care.</p></div>
+    <div class="card"><h4>Igba Nkwu - Traditional Marriage</h4><p><b>Marriage</b> — Man family go woman family with wine, kola, gifts. Umunna and Umuada must agree. Bride price no be buying wife - na to honour family.</p></div>
+    <div class="card"><h4>Igu Afa - Naming Ceremony</h4><p><b>Birth</b> — On 7th day, baby gets Igbo name. Elders pray with kola, alligator pepper, palm wine. Name carries destiny.</p></div>
+    <div class="card"><h4>Oji - Kola Nut</h4><p><b>Hospitality</b> — No visitor go enter Igbo house without kola. Elder breaks kola, prays to Chukwu and ancestors, then shares. Who rejects kola, rejects peace.</p></div>
+    <div class="card"><h4>Ozo Title</h4><p><b>Title & Honour</b> — Highest title for men. Man must be honest, wealthy by clean work, generous. Ozo man no fit lie or steal.</p></div>
+    <div class="card"><h4>Ichi - Title Marks</h4><p><b>Title & Honour</b> — In old Nri, titled men get facial marks. Na mark of honour, not punishment. E show person don reach high level.</p></div>
+    <div class="card"><h4>Ikenga - Personal Strength</h4><p><b>Spirituality</b> — Wooden statue with horns and sword. Every man get im own Ikenga. Na im personal god of strength and success.</p></div>
+    <div class="card"><h4>Mmanwu - Masquerade</h4><p><b>Festival</b> — Masquerade no be just dance - na spirit of ancestors wey come visit. Only initiated men fit wear am.</p></div>
+    <div class="card"><h4>Iri Ji - New Yam Festival</h4><p><b>Festival</b> — Biggest festival. Eze cuts first yam, thanks Ani (Earth goddess). Nobody fit eat new yam before Iri Ji.</p></div>
+    <div class="card"><h4>Ikwa Ozu - Burial</h4><p><b>Death</b> — Igbo believe death na journey, not end. Big burial fit happen months after death, with dance and cow. Na to send person well to ancestors.</p></div>
+    <div class="card"><h4>Umuada - Daughters of the Land</h4><p><b>Women</b> — Married daughters wey return home to settle quarrel and protect women. Their word na final - even Eze no fit overturn am.</p></div>
+    <div class="card"><h4>Nso Ani - Taboo</h4><p><b>Law</b> — Law of Earth. Killing, stealing yam, incest na nso. Person must confess and cleanse, or Ani go punish family.</p></div>
+
+  </div>
+</section>
 
   <section id="names" class="card hidden">
     <h2>👶 Igbo Names & Meanings</h2>
